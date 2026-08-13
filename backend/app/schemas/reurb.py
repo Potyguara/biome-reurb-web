@@ -175,6 +175,48 @@ class DocumentResponse(BaseModel):
         from_attributes = True
 
 
+class DocumentFolderSummaryResponse(BaseModel):
+    seal_id: str
+    seal_code: str
+
+    lot_id: str | None = None
+    lot_code: str | None = None
+
+    responsible_name: str | None = None
+    responsible_cpf: str | None = None
+
+    documents_count: int
+    validated_count: int
+    pending_count: int
+    rejected_count: int
+
+    images_count: int
+    files_count: int
+
+
+class DocumentFolderDetailResponse(BaseModel):
+    seal_id: str
+    seal_code: str
+
+    lot_id: str | None = None
+    lot_code: str | None = None
+
+    responsible_name: str | None = None
+    responsible_cpf: str | None = None
+    phone: str | None = None
+
+    documents_count: int
+    validated_count: int
+    pending_count: int
+    rejected_count: int
+
+    images_count: int
+    files_count: int
+
+    documents: list[DocumentResponse]
+
+
+
 class ProjectMapSealResponse(BaseModel):
     id: str
     seal_code: str

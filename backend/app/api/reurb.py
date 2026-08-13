@@ -33,6 +33,8 @@ from app.models.reurb import (
 from app.models.user import User
 from app.schemas.reurb import (
     DocumentResponse,
+    DocumentFolderSummaryResponse,
+    DocumentFolderDetailResponse,
     DocumentValidateRequest,
     DocumentValidationUpdate,
     LotDeleteCheckResponse,
@@ -1720,6 +1722,472 @@ def list_project_physical_registrations(
     )
 
     return [_physical_to_response(item, db=db) for item in items]
+
+
+
+def _document_is_image(document: Document) -> bool:
+    mime_type = (getattr(document, "mime_type", None) or "").lower()
+
+    if mime_type.startswith("image/"):
+        return True
+
+    filename = (
+        getattr(document, "original_filename", None)
+        or getattr(document, "stored_filename", None)
+        or getattr(document, "file_path", None)
+        or ""
+    ).lower()
+
+    return filename.endswith(
+        (
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            ".gif",
+            ".bmp",
+            ".tif",
+            ".tiff",
+        )
+    )
+
+
+def _document_folder_documents_query(
+    db: Session,
+    *,
+    project_id: UUID,
+    seal: Seal,
+):
+    """
+    Relação documental preferencial:
+        Document.seal_id == Seal.id
+
+    Compatibilidade com dados legados:
+        Document.seal_code == Seal.seal_code
+
+    O fallback por código permanece necessário enquanto existirem
+    documentos antigos sem seal_id consolidado.
+    """
+    return db.query(Document).filter(
+        Document.project_id == project_id,
+        or_(
+            Document.seal_id == seal.id,
+            Document.seal_code == seal.seal_code,
+        ),
+    )
+
+
+def _document_folder_context(
+    db: Session,
+    *,
+    project_id: UUID,
+    seal: Seal,
+):
+    lot = None
+    social = None
+
+    if seal.lot_id:
+        lot = (
+            db.query(Lot)
+            .filter(
+                Lot.id == seal.lot_id,
+                Lot.project_id == project_id,
+            )
+            .first()
+        )
+
+    social = (
+        db.query(SocialRegistration)
+        .filter(
+            SocialRegistration.project_id == project_id,
+            or_(
+                SocialRegistration.seal_id == seal.id,
+                SocialRegistration.seal_code == seal.seal_code,
+            ),
+        )
+        .order_by(SocialRegistration.created_at.asc())
+        .first()
+    )
+
+    return lot, social
+
+
+def _document_folder_stats(documents: list[Document]) -> dict:
+    validated_count = 0
+    rejected_count = 0
+    images_count = 0
+
+    for document in documents:
+        if document.validated:
+            validated_count += 1
+
+        status_value = (
+            getattr(document, "document_status", None) or ""
+        ).strip().lower()
+
+        if status_value in {
+            "rejeitado",
+            "reprovado",
+            "invalido",
+            "inválido",
+        }:
+            rejected_count += 1
+
+        if _document_is_image(document):
+            images_count += 1
+
+    documents_count = len(documents)
+
+    pending_count = max(
+        documents_count - validated_count - rejected_count,
+        0,
+    )
+
+    return {
+        "documents_count": documents_count,
+        "validated_count": validated_count,
+        "pending_count": pending_count,
+        "rejected_count": rejected_count,
+        "images_count": images_count,
+        "files_count": documents_count - images_count,
+    }
+
+
+@router.get(
+    "/document-folders",
+    response_model=list[DocumentFolderSummaryResponse],
+)
+def list_project_document_folders(
+    project_id: UUID,
+    search: str | None = Query(default=None),
+    status_filter: str | None = Query(default=None, alias="status"),
+    has_lot: bool | None = Query(default=None),
+    limit: int = Query(default=200, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[DocumentFolderSummaryResponse]:
+    _ensure_project_access(
+        db,
+        project_id=project_id,
+        current_user=current_user,
+    )
+
+    seals = (
+        db.query(Seal)
+        .filter(Seal.project_id == project_id)
+        .order_by(Seal.seal_code.asc())
+        .all()
+    )
+
+    if not seals:
+        return []
+
+    seal_ids = [seal.id for seal in seals]
+    seal_codes = [seal.seal_code for seal in seals]
+
+    lot_ids = [
+        seal.lot_id
+        for seal in seals
+        if seal.lot_id is not None
+    ]
+
+    lots = []
+
+    if lot_ids:
+        lots = (
+            db.query(Lot)
+            .filter(
+                Lot.project_id == project_id,
+                Lot.id.in_(lot_ids),
+            )
+            .all()
+        )
+
+    lots_by_id = {lot.id: lot for lot in lots}
+
+    socials = (
+        db.query(SocialRegistration)
+        .filter(
+            SocialRegistration.project_id == project_id,
+            or_(
+                SocialRegistration.seal_id.in_(seal_ids),
+                SocialRegistration.seal_code.in_(seal_codes),
+            ),
+        )
+        .order_by(SocialRegistration.created_at.asc())
+        .all()
+    )
+
+    social_by_seal_id = {}
+    social_by_seal_code = {}
+
+    for social in socials:
+        if social.seal_id is not None:
+            social_by_seal_id.setdefault(
+                social.seal_id,
+                social,
+            )
+
+        if social.seal_code:
+            social_by_seal_code.setdefault(
+                social.seal_code,
+                social,
+            )
+
+    documents = (
+        db.query(Document)
+        .filter(
+            Document.project_id == project_id,
+            or_(
+                Document.seal_id.in_(seal_ids),
+                Document.seal_code.in_(seal_codes),
+            ),
+        )
+        .order_by(Document.created_at.desc())
+        .all()
+    )
+
+    documents_by_seal_id: dict[UUID, list[Document]] = {}
+    documents_by_seal_code: dict[str, list[Document]] = {}
+
+    for document in documents:
+        if document.seal_id is not None:
+            documents_by_seal_id.setdefault(
+                document.seal_id,
+                [],
+            ).append(document)
+
+        if document.seal_code:
+            documents_by_seal_code.setdefault(
+                document.seal_code,
+                [],
+            ).append(document)
+
+    normalized_search = (
+        search.strip().lower()
+        if search
+        else None
+    )
+
+    normalized_status = (
+        status_filter.strip().lower()
+        if status_filter
+        else None
+    )
+
+    results: list[DocumentFolderSummaryResponse] = []
+
+    for seal in seals:
+        merged_documents: list[Document] = []
+        seen_document_ids = set()
+
+        for document in documents_by_seal_id.get(
+            seal.id,
+            [],
+        ):
+            if document.id not in seen_document_ids:
+                merged_documents.append(document)
+                seen_document_ids.add(document.id)
+
+        for document in documents_by_seal_code.get(
+            seal.seal_code,
+            [],
+        ):
+            if document.id not in seen_document_ids:
+                merged_documents.append(document)
+                seen_document_ids.add(document.id)
+
+        if not merged_documents:
+            continue
+
+        lot = (
+            lots_by_id.get(seal.lot_id)
+            if seal.lot_id is not None
+            else None
+        )
+
+        social = (
+            social_by_seal_id.get(seal.id)
+            or social_by_seal_code.get(seal.seal_code)
+        )
+
+        lot_id = (
+            str(lot.id)
+            if lot
+            else (
+                str(seal.lot_id)
+                if seal.lot_id
+                else None
+            )
+        )
+
+        lot_code = (
+            lot.code
+            if lot
+            else seal.lot_code
+        )
+
+        responsible_name = (
+            social.responsible_name
+            if social
+            else getattr(
+                seal,
+                "informant_name",
+                None,
+            )
+        )
+
+        responsible_cpf = (
+            social.responsible_cpf
+            if social
+            else None
+        )
+
+        stats = _document_folder_stats(
+            merged_documents
+        )
+
+        if has_lot is True and not lot_id:
+            continue
+
+        if has_lot is False and lot_id:
+            continue
+
+        if normalized_status == "validado":
+            if (
+                stats["documents_count"] == 0
+                or stats["validated_count"]
+                != stats["documents_count"]
+            ):
+                continue
+
+        elif normalized_status == "pendente":
+            if stats["pending_count"] <= 0:
+                continue
+
+        elif normalized_status == "rejeitado":
+            if stats["rejected_count"] <= 0:
+                continue
+
+        if normalized_search:
+            haystack = " ".join(
+                filter(
+                    None,
+                    [
+                        seal.seal_code,
+                        lot_code,
+                        responsible_name,
+                        responsible_cpf,
+                    ],
+                )
+            ).lower()
+
+            if normalized_search not in haystack:
+                continue
+
+        results.append(
+            DocumentFolderSummaryResponse(
+                seal_id=str(seal.id),
+                seal_code=seal.seal_code,
+                lot_id=lot_id,
+                lot_code=lot_code,
+                responsible_name=responsible_name,
+                responsible_cpf=responsible_cpf,
+                **stats,
+            )
+        )
+
+    return results[offset : offset + limit]
+
+
+@router.get(
+    "/document-folders/{seal_id}",
+    response_model=DocumentFolderDetailResponse,
+)
+def get_project_document_folder(
+    project_id: UUID,
+    seal_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DocumentFolderDetailResponse:
+    _ensure_project_access(
+        db,
+        project_id=project_id,
+        current_user=current_user,
+    )
+
+    seal = (
+        db.query(Seal)
+        .filter(
+            Seal.id == seal_id,
+            Seal.project_id == project_id,
+        )
+        .first()
+    )
+
+    if seal is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Selagem não encontrada neste projeto.",
+        )
+
+    documents = (
+        _document_folder_documents_query(
+            db,
+            project_id=project_id,
+            seal=seal,
+        )
+        .order_by(Document.created_at.desc())
+        .all()
+    )
+
+    lot, social = _document_folder_context(
+        db,
+        project_id=project_id,
+        seal=seal,
+    )
+
+    lot_id = str(lot.id) if lot else (
+        str(seal.lot_id) if seal.lot_id else None
+    )
+
+    lot_code = lot.code if lot else seal.lot_code
+
+    responsible_name = (
+        social.responsible_name
+        if social
+        else getattr(seal, "informant_name", None)
+    )
+
+    responsible_cpf = (
+        social.responsible_cpf
+        if social
+        else None
+    )
+
+    phone = (
+        social.phone
+        if social
+        else getattr(seal, "informant_phone", None)
+    )
+
+    stats = _document_folder_stats(documents)
+
+    return DocumentFolderDetailResponse(
+        seal_id=str(seal.id),
+        seal_code=seal.seal_code,
+        lot_id=lot_id,
+        lot_code=lot_code,
+        responsible_name=responsible_name,
+        responsible_cpf=responsible_cpf,
+        phone=phone,
+        documents=[
+            _document_to_response(document)
+            for document in documents
+        ],
+        **stats,
+    )
 
 
 @router.get("/documents", response_model=list[DocumentResponse])
