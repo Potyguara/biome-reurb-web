@@ -6,7 +6,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8)
 
-    # true = Admin BIOME
+    # true = Admin Amazonika
     # false = Analista Prefeitura
     is_global_admin: bool = False
 

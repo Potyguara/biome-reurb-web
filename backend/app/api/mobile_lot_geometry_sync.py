@@ -35,7 +35,7 @@ from app.schemas.mobile_lot_geometry_sync import (
     MobileLotGeometryRejectedItem,
 )
 
-router = APIRouter(tags=["BIOME REURB Geoespacial"])
+router = APIRouter(tags=["Amazonika REURB Geoespacial"])
 
 
 def _utcnow() -> datetime:

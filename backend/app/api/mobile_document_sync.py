@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/mobile",
-    tags=["BIOME REURB Documents"],
+    tags=["Amazonika REURB Documents"],
 )
 
 

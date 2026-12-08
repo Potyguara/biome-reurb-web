@@ -1,15 +1,30 @@
 @import "leaflet/dist/leaflet.css";
 @import "tailwindcss";
 
+/* Paleta Amazonika Engenharia: verde da folha do logo (#208c01) + grafite. */
+@theme {
+  --color-green-50: oklch(98.2% 0.018 140);
+  --color-green-100: oklch(96.2% 0.044 140);
+  --color-green-200: oklch(92.5% 0.084 140);
+  --color-green-300: oklch(87.1% 0.15 140);
+  --color-green-400: oklch(79.2% 0.209 140);
+  --color-green-500: oklch(70% 0.21 140);
+  --color-green-600: oklch(62.5% 0.199 140);
+  --color-green-700: oklch(55.9% 0.183 141);
+  --color-green-800: oklch(45% 0.14 141);
+  --color-green-900: oklch(34% 0.085 142);
+  --color-green-950: oklch(22% 0.03 150);
+}
+
 :root {
-  --biome-green: #1b5e20;
-  --biome-green-dark: #0b3d16;
-  --biome-green-light: #e8f5e9;
+  --amazonika-green: #208c01;
+  --amazonika-green-bright: #65e504;
+  --amazonika-graphite: #1d1f1f;
 }
 
 body {
-  background: #f7f9f7;
-  color: #172017;
+  background: #f7f8f7;
+  color: #1d1f1f;
 }
 
 button,

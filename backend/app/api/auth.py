@@ -11,7 +11,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 
 def _role_label(user: User) -> str:
-    return "Admin BIOME" if user.is_global_admin else "Analista Prefeitura"
+    return "Admin Amazonika" if user.is_global_admin else "Analista Prefeitura"
 
 
 @router.post("/login", response_model=TokenResponse)

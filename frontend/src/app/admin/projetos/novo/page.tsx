@@ -135,7 +135,7 @@ export default function NewProjectPage() {
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.35em] text-green-700">
-                BIOME REURB
+                Amazonika REURB
               </p>
               <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
                 Novo Projeto REURB
@@ -248,7 +248,7 @@ export default function NewProjectPage() {
                   onChange={(value) =>
                     updateField("technical_responsible", value)
                   }
-                  placeholder="Ex.: Equipe Técnica BIOME"
+                  placeholder="Ex.: Equipe Técnica Amazonika"
                 />
 
                 <TextField

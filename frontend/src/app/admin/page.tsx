@@ -107,9 +107,15 @@ export default function AdminPage() {
     <main className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-4">
+          <img
+            src="/brand/amazonika-logo.png"
+            alt="Amazonika Engenharia"
+            className="hidden h-14 w-auto sm:block"
+          />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-green-700">
-              BIOME REURB
+              Amazonika REURB
             </p>
 
             <h1 className="text-2xl font-extrabold text-slate-900">
@@ -119,10 +125,11 @@ export default function AdminPage() {
             {user && (
               <p className="mt-1 text-xs font-bold text-slate-500">
                 {user.is_global_admin
-                  ? "Admin BIOME · acesso global"
+                  ? "Admin Amazonika · acesso global"
                   : "Analista Prefeitura · acesso por projeto vinculado"}
               </p>
             )}
+          </div>
           </div>
 
           <div className="flex items-center gap-4">
@@ -221,7 +228,7 @@ export default function AdminPage() {
                   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
                     {user?.is_global_admin
                       ? "Cadastre o primeiro projeto REURB para iniciar a gestão de lotes, selagens, cadastros, documentos, importações mobile e auditoria."
-                      : "Seu usuário ainda não está vinculado a nenhum projeto REURB. Solicite o vínculo ao administrador BIOME."}
+                      : "Seu usuário ainda não está vinculado a nenhum projeto REURB. Solicite o vínculo ao administrador Amazonika."}
                   </p>
 
                   {user?.is_global_admin && (
@@ -284,8 +291,8 @@ export default function AdminPage() {
 
             <div className="mt-6 rounded-xl bg-white/10 p-4 text-sm leading-6">
               {user?.is_global_admin
-                ? "Como Admin BIOME, você possui acesso global e pode gerenciar usuários, projetos, importações, validações, exportações e auditoria."
-                : "Como Analista Prefeitura, seu acesso depende do vínculo com projetos REURB previamente autorizado pelo Admin BIOME."}
+                ? "Como Admin Amazonika, você possui acesso global e pode gerenciar usuários, projetos, importações, validações, exportações e auditoria."
+                : "Como Analista Prefeitura, seu acesso depende do vínculo com projetos REURB previamente autorizado pelo Admin Amazonika."}
             </div>
           </aside>
         </div>

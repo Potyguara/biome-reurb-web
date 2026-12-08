@@ -528,7 +528,7 @@ async function saveUser() {
               </h1>
 
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                Gerencie o acesso administrativo ao sistema BIOME REURB. O
+                Gerencie o acesso administrativo ao sistema Amazonika REURB. O
                 cidadão permanece usando apenas a consulta pública por CPF e
                 código da selagem.
               </p>
@@ -579,7 +579,7 @@ async function saveUser() {
           <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
             <ShieldCheck className="h-7 w-7 text-green-700" />
             <p className="mt-4 text-sm font-bold text-slate-500">
-              Admins BIOME
+              Admins Amazonika
             </p>
             <p className="mt-1 text-3xl font-black">{adminUsers}</p>
           </div>
@@ -593,7 +593,7 @@ async function saveUser() {
                   {isEditing ? "Editar usuário" : "Novo usuário"}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Admin BIOME acessa tudo. Analista Prefeitura acessa o painel
+                  Admin Amazonika acessa tudo. Analista Prefeitura acessa o painel
                   técnico, sem gerenciar usuários.
                 </p>
               </div>
@@ -698,7 +698,7 @@ async function saveUser() {
   }
   className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold outline-none transition focus:border-green-700"
 >
-  <option value="admin">Admin BIOME</option>
+  <option value="admin">Admin Amazonika</option>
   <option value="analyst">Analista Prefeitura</option>
 </select>
 {!form.is_global_admin && (
@@ -793,7 +793,7 @@ async function saveUser() {
               <div>
                 <h2 className="text-xl font-black">Usuários cadastrados</h2>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Controle de acesso administrativo ao painel BIOME REURB.
+                  Controle de acesso administrativo ao painel Amazonika REURB.
                 </p>
               </div>
             </div>

@@ -45,11 +45,18 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-green-950 via-green-900 to-green-800 text-white">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <div>
-          <p className="text-sm uppercase tracking-[0.35em] text-green-200">
-            BIOME
-          </p>
-          <h1 className="text-2xl font-bold">REURB</h1>
+        <div className="flex items-center gap-3">
+          <img
+            src="/brand/amazonika-simbolo.png"
+            alt="Amazonika Engenharia"
+            className="h-11 w-auto"
+          />
+          <div>
+            <p className="text-sm uppercase tracking-[0.35em] text-green-200">
+              AMAZONIKA
+            </p>
+            <h1 className="text-2xl font-bold">REURB</h1>
+          </div>
         </div>
 
         <nav className="flex items-center gap-3">
@@ -80,7 +87,7 @@ export default function Home() {
           </h2>
 
           <p className="mt-6 max-w-2xl text-lg leading-8 text-green-100">
-            O BIOME REURB organiza dados sociais, físicos, documentais e
+            O Amazonika REURB organiza dados sociais, físicos, documentais e
             geoespaciais em uma plataforma integrada para municípios, equipes
             técnicas e gestores de projetos de regularização fundiária.
           </p>

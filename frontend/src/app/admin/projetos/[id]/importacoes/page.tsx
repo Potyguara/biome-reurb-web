@@ -183,7 +183,7 @@ export default function ProjectImportsPage() {
               </h1>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Envie os arquivos exportados pelo aplicativo BIOME REURB para
+                Envie os arquivos exportados pelo aplicativo Amazonika REURB para
                 consolidar lotes, selagens, cadastros, documentos e validações.
               </p>
             </div>

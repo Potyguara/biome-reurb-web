@@ -3,7 +3,7 @@ import "./globals.css";
 import "leaflet/dist/leaflet.css";
 
 export const metadata: Metadata = {
-  title: "BIOME REURB",
+  title: "Amazonika REURB",
   description: "Plataforma de gestão para Regularização Fundiária Urbana",
 };
 
