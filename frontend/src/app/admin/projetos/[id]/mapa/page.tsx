@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { api } from "@/lib/api";
+import { createBaseLayers } from "@/lib/basemaps";
 
 type MapData = {
   project: {
@@ -765,109 +766,21 @@ export default function ProjectCoreMapPage() {
           preferCanvas: true,
         });
 
-        const claroTecnico = L.tileLayer(
-          // A CARTO passou a exigir chave ("API KEY REQUIRED" sobre o mapa).
-          "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-          {
-            maxZoom: 22,
-            maxNativeZoom: 16,
-            attribution: "Tiles &copy; Esri",
-          },
-        );
-
-        const mapaPadrao = L.tileLayer(
-          "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
-          {
-            subdomains: "abc",
-            maxZoom: 22,
-            maxNativeZoom: 19,
-            attribution: "&copy; OpenStreetMap Humanitarian",
-          },
-        );
-
-        const satelite = L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-          {
-            maxZoom: 22,
-            // Acima do zoom 18 a Esri não tem imagem em boa parte do Amapá
-            // ("Map data not yet available"); o Leaflet amplia o zoom 17.
-            maxNativeZoom: 17,
-            attribution: "Tiles &copy; Esri",
-          },
-        );
+        const baseLayers = await createBaseLayers(L);
 
         const hibridoReferencia = L.tileLayer(
           "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
           {
             maxZoom: 22,
-            maxNativeZoom: 18,
+            maxNativeZoom: 17,
             attribution: "Labels &copy; Esri",
           },
         );
 
-        /*
-         * Google (Map Tiles API oficial), só quando houver chave no build:
-         * NEXT_PUBLIC_GOOGLE_MAPS_API_KEY. Cada tipo de mapa pede uma sessão.
-         */
-        const googleKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-        const googleLayers: Record<string, L.TileLayer> = {};
-
-        if (googleKey) {
-          const googleTypes: Array<[string, Record<string, unknown>]> = [
-            ["Google Satélite", { mapType: "satellite" }],
-            [
-              "Google Híbrido",
-              { mapType: "satellite", layerTypes: ["layerRoadmap"] },
-            ],
-            ["Google Mapa", { mapType: "roadmap" }],
-          ];
-
-          for (const [label, options] of googleTypes) {
-            try {
-              const response = await fetch(
-                `https://tile.googleapis.com/v1/createSession?key=${googleKey}`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    ...options,
-                    language: "pt-BR",
-                    region: "BR",
-                  }),
-                },
-              );
-
-              if (!response.ok) {
-                console.warn(
-                  "Google Map Tiles: sessão recusada",
-                  response.status,
-                  await response.text(),
-                );
-                continue;
-              }
-
-              const { session } = (await response.json()) as {
-                session: string;
-              };
-
-              googleLayers[label] = L.tileLayer(
-                `https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${session}&key=${googleKey}`,
-                {
-                  maxZoom: 22,
-                  maxNativeZoom: 21,
-                  attribution: "Imagens &copy; Google",
-                },
-              );
-            } catch {
-              // Sem a camada do Google o mapa segue com as demais bases.
-            }
-          }
-        }
-
         // Sem checar "cancelled": o mapa já existe e precisa das camadas.
         if (!mapRef.current) return;
 
-        (googleLayers["Google Satélite"] ?? claroTecnico).addTo(mapRef.current);
+        baseLayers.defaultLayer.addTo(mapRef.current);
 
         /*
          * Camada da geometria técnica/oficial.
@@ -890,10 +803,7 @@ export default function ProjectCoreMapPage() {
           L.control
             .layers(
               {
-                ...googleLayers,
-                "Claro técnico": claroTecnico,
-                "Mapa padrão": mapaPadrao,
-                "Satélite Esri": satelite,
+                ...baseLayers.layers,
               },
               {
                 "Lotes técnicos / base cartográfica": layerRef.current,

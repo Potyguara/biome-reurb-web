@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { api, clearToken, getStoredToken, setAuthToken } from "@/lib/api";
+import { createBaseLayers } from "@/lib/basemaps";
 
 type GeoJsonGeometry = {
   type: "Polygon" | "MultiPolygon";
@@ -521,38 +522,16 @@ useEffect(() => {
           preferCanvas: true,
         });
 
-        const claroTecnico = L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-          {
-            maxZoom: 22,
-            attribution: "&copy; OpenStreetMap &copy; CARTO",
-          },
-        );
+        const baseLayers = await createBaseLayers(L);
 
-        const mapaPadrao = L.tileLayer(
-          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-          {
-            maxZoom: 22,
-            attribution: "&copy; OpenStreetMap",
-          },
-        );
+        if (!mapRef.current) return;
 
-        const satelite = L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-          {
-            maxZoom: 22,
-            attribution: "Tiles &copy; Esri",
-          },
-        );
-
-        claroTecnico.addTo(mapRef.current);
+        baseLayers.defaultLayer.addTo(mapRef.current);
 
         L.control
           .layers(
             {
-              "Claro técnico": claroTecnico,
-              "Mapa padrão": mapaPadrao,
-              Satélite: satelite,
+              ...baseLayers.layers,
             },
             {},
             {
