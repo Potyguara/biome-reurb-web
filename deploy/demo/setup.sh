@@ -40,8 +40,12 @@ until [ "$(docker inspect -f '{{.State.Health.Status}}' reurb_demo_db)" = health
 
 if [ ! -f "$DEMO/.schema-ok" ]; then
   echo "== Copiando só a ESTRUTURA do banco de produção (nenhum dado)"
-  PU=$(docker exec biome_reurb_db printenv POSTGRES_USER)
-  PD=$(docker exec biome_reurb_db printenv POSTGRES_DB)
+  PU=$(docker exec biome_reurb_db printenv POSTGRES_USER || true)
+  PD=$(docker exec biome_reurb_db printenv POSTGRES_DB || true)
+  [ -n "$PU" ] || PU=$(grep -E '^POSTGRES_USER=' /opt/biome-reurb/.env | cut -d= -f2- | tr -d '"' || true)
+  [ -n "$PD" ] || PD=$(grep -E '^POSTGRES_DB=' /opt/biome-reurb/.env | cut -d= -f2- | tr -d '"' || true)
+  PU=${PU:-postgres}; PD=${PD:-$PU}
+  echo "Banco de produção (somente leitura da estrutura): $PD / usuário $PU"
   docker exec biome_reurb_db pg_dump -U "$PU" -d "$PD" --schema-only -n public --no-owner --no-privileges > "$DEMO/schema.sql"
   docker exec -i reurb_demo_db psql -q -U reurb_demo -d reurb_demo < "$DEMO/schema.sql" 2>&1 | grep -v 'already exists' || true
   touch "$DEMO/.schema-ok"
