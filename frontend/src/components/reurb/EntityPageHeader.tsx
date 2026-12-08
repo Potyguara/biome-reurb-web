@@ -24,11 +24,11 @@ export function EntityPageHeader({
 
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.4em] text-green-700">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
               {eyebrow}
             </p>
 
-            <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-950">
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">
               {title}
             </h1>
 

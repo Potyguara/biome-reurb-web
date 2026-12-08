@@ -21,7 +21,7 @@ def _ensure_admin(current_user: User) -> None:
     if not current_user.is_global_admin:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Apenas administradores BIOME podem gerenciar usuários.",
+            detail="Apenas administradores Amazonika podem gerenciar usuários.",
         )
 
 
@@ -32,7 +32,7 @@ def _user_to_response(user: User) -> UserResponse:
         email=user.email,
         is_global_admin=bool(user.is_global_admin),
         active=bool(user.active),
-        role_label="Admin BIOME" if user.is_global_admin else "Analista Prefeitura",
+        role_label="Admin Amazonika" if user.is_global_admin else "Analista Prefeitura",
     )
 
 

@@ -1,0 +1,22 @@
+# >>> reurb-demo (gerenciado por deploy/demo/setup.sh)
+reurb.amazonikaengenharia.com.br {
+	encode zstd gzip
+
+	@api path /api/*
+	handle @api {
+		uri strip_prefix /api
+		reverse_proxy reurb-demo-backend:8000
+	}
+
+	handle {
+		reverse_proxy reurb-demo-frontend:3000
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}
+# <<< reurb-demo

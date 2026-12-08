@@ -23,7 +23,7 @@ from app.services.mobile_import_service import (
 )
 
 router = APIRouter(
-    tags=["BIOME REURB Sincronização de Campo"],
+    tags=["Amazonika REURB Sincronização de Campo"],
 )
 
 

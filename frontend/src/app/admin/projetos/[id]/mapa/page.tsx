@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowLeft,
   BadgeCheck,
   Download,
   FileText,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { api } from "@/lib/api";
+import { createBaseLayers } from "@/lib/basemaps";
 
 type MapData = {
   project: {
@@ -762,44 +762,25 @@ export default function ProjectCoreMapPage() {
           center: [0.034, -51.069],
           zoom: 15,
           zoomControl: true,
+          zoomSnap: 0.25,
           preferCanvas: true,
         });
 
-        const claroTecnico = L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-          {
-            subdomains: "abcd",
-            maxZoom: 22,
-            attribution: "&copy; OpenStreetMap &copy; CARTO",
-          },
-        );
-
-        const mapaPadrao = L.tileLayer(
-          "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
-          {
-            subdomains: "abc",
-            maxZoom: 20,
-            attribution: "&copy; OpenStreetMap Humanitarian",
-          },
-        );
-
-        const satelite = L.tileLayer(
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-          {
-            maxZoom: 22,
-            attribution: "Tiles &copy; Esri",
-          },
-        );
+        const baseLayers = await createBaseLayers(L);
 
         const hibridoReferencia = L.tileLayer(
           "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
           {
             maxZoom: 22,
+            maxNativeZoom: 17,
             attribution: "Labels &copy; Esri",
           },
         );
 
-        claroTecnico.addTo(mapRef.current);
+        // Sem checar "cancelled": o mapa já existe e precisa das camadas.
+        if (!mapRef.current) return;
+
+        baseLayers.defaultLayer.addTo(mapRef.current);
 
         /*
          * Camada da geometria técnica/oficial.
@@ -822,9 +803,7 @@ export default function ProjectCoreMapPage() {
           L.control
             .layers(
               {
-                "Claro técnico": claroTecnico,
-                "Mapa padrão": mapaPadrao,
-                Satélite: satelite,
+                ...baseLayers.layers,
               },
               {
                 "Lotes técnicos / base cartográfica": layerRef.current,
@@ -907,9 +886,10 @@ export default function ProjectCoreMapPage() {
             },
           );
 
-          polygon.bindTooltip(`Lote ${lot.code}`, {
+          polygon.bindTooltip(lot.code.split("-").pop() ?? lot.code, {
             permanent: true,
             direction: "center",
+            offset: [0, -18],
             className: "lot-label",
           });
 
@@ -935,7 +915,7 @@ export default function ProjectCoreMapPage() {
                   : 2,
             });
 
-            marker.bindTooltip(`Lote ${lot.code}`, {
+            marker.bindTooltip(lot.code.split("-").pop() ?? lot.code, {
               permanent: true,
               direction: "top",
             });
@@ -961,7 +941,7 @@ export default function ProjectCoreMapPage() {
           const sealPoint: [number, number] = [seal.latitude, seal.longitude];
 
           const sealMarker = L.circleMarker(sealPoint, {
-            radius: 5,
+            radius: 4,
             color: "#111827",
             fillColor: "#ffffff",
             fillOpacity: 1,
@@ -1214,22 +1194,14 @@ export default function ProjectCoreMapPage() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6">
-          <button
-            type="button"
-            onClick={() => router.push(`/admin/projetos/${projectId}`)}
-            className="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao projeto
-          </button>
 
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.45em] text-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
                 Mapa Núcleo REURB
               </p>
 
-              <h1 className="mt-3 text-4xl font-black tracking-tight">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight">
                 {data?.project.name ?? "Projeto REURB"}
               </h1>
 
@@ -1274,268 +1246,19 @@ export default function ProjectCoreMapPage() {
           {filteredStatus.map((item) => (
             <div
               key={item.label}
-              className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <item.icon className="h-7 w-7 text-green-700" />
               <p className="mt-4 text-sm font-bold text-slate-500">
                 {item.label}
               </p>
-              <p className="mt-1 text-3xl font-black">{item.value}</p>
+              <p className="mt-1 text-2xl font-extrabold">{item.value}</p>
             </div>
           ))}
         </div>
 
-        <div className="mb-6 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-green-800">
-                  <UploadCloud className="h-6 w-6" />
-                </div>
-
-                <div>
-                  <h2 className="text-lg font-black text-slate-950">
-                    Importar lotes georreferenciados
-                  </h2>
-
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Envie KML, GeoJSON ou ZIP contendo Shapefile para vincular
-                    os polígonos aos lotes/selagens do projeto.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label className="flex cursor-pointer items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
-                <input
-                  type="file"
-                  accept=".kml,.geojson,.json,.zip,.shp"
-                  className="hidden"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0] ?? null;
-                    setGeospatialFile(file);
-                    setGeospatialMessage(null);
-                  }}
-                />
-
-                {geospatialFile ? geospatialFile.name : "Selecionar arquivo"}
-              </label>
-
-              <button
-                type="button"
-                disabled={!geospatialFile || importingGeospatial}
-                onClick={importGeospatialLots}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-green-800 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {importingGeospatial ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <UploadCloud className="h-4 w-4" />
-                )}
-                Importar lotes
-              </button>
-            </div>
-          </div>
-
-          {geospatialMessage && (
-            <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">
-              {geospatialMessage}
-            </div>
-          )}
-        </div>
-
-        <div className="mb-6 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-800">
-                  <MapPinned className="h-6 w-6" />
-                </div>
-
-                <div>
-                  <h2 className="text-lg font-black text-slate-950">
-                    Importar ortomosaico drone
-                  </h2>
-
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Envie um GeoTIFF/COG georreferenciado para exibir o
-                    ortomosaico como camada raster no mapa núcleo. O arquivo
-                    deve possuir CRS válido reconhecido pelo GDAL. Para
-                    Macapá/AP, recomenda-se SIRGAS 2000 EPSG:4674, SIRGAS 2000 /
-                    UTM 22N EPSG:31976, SIRGAS 2000 / UTM 22S EPSG:31982, WGS84
-                    EPSG:4326, WGS84 / UTM 22N EPSG:32622 ou WGS84 / UTM 22S
-                    EPSG:32722.
-                  </p>
-
-                  {orthomosaic && (
-                    <p className="mt-2 text-xs font-bold text-green-700">
-                      Ortomosaico ativo: {orthomosaic.original_filename} ·{" "}
-                      {orthomosaic.width ?? "-"} x {orthomosaic.height ?? "-"}{" "}
-                      px
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              {orthomosaic && (
-                <label className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={showOrthomosaic}
-                    onChange={(event) =>
-                      setShowOrthomosaic(event.target.checked)
-                    }
-                  />
-                  Mostrar ortomosaico
-                </label>
-              )}
-
-              <label className="flex cursor-pointer items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
-                <input
-                  type="file"
-                  accept=".tif,.tiff,.geotiff"
-                  className="hidden"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0] ?? null;
-                    setOrthomosaicFile(file);
-                    setOrthomosaicMessage(null);
-                  }}
-                />
-
-                {orthomosaicFile ? orthomosaicFile.name : "Selecionar GeoTIFF"}
-              </label>
-
-              <button
-                type="button"
-                disabled={!orthomosaicFile || importingOrthomosaic}
-                onClick={importOrthomosaic}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-800 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {importingOrthomosaic ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <UploadCloud className="h-4 w-4" />
-                )}
-                Importar ortomosaico
-              </button>
-            </div>
-          </div>
-
-          {orthomosaicMessage && (
-            <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">
-              {orthomosaicMessage}
-            </div>
-          )}
-        </div>
-
-        <div className="mb-6 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div>
-              <h2 className="text-lg font-black text-slate-950">
-                Ortomosaicos importados
-              </h2>
-
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Gerencie os ortomosaicos enviados para este projeto. Apenas um
-                ortomosaico fica ativo como camada raster no mapa núcleo.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={loadOrthomosaics}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Atualizar lista
-            </button>
-          </div>
-
-          {loadingOrthomosaics ? (
-            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm font-bold text-slate-600">
-              <Loader2 className="h-5 w-5 animate-spin" />
-              Carregando ortomosaicos...
-            </div>
-          ) : orthomosaics.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm font-semibold text-slate-500">
-              Nenhum ortomosaico importado para este projeto.
-            </div>
-          ) : (
-            <div className="mt-5 grid gap-3">
-              {orthomosaics.map((item) => {
-                const busy = orthomosaicActionId === item.id;
-
-                return (
-                  <div
-                    key={item.id}
-                    className="grid gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 md:grid-cols-[1fr_auto] md:items-center"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-black text-slate-950">
-                          {item.original_filename}
-                        </p>
-
-                        {item.is_active ? (
-                          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-black text-green-800">
-                            Ativo
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-black text-slate-700">
-                            Inativo
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="mt-2 text-xs font-semibold leading-5 text-slate-500">
-                        CRS: {item.crs || "-"} · Dimensão: {item.width || "-"} x{" "}
-                        {item.height || "-"} px · Enviado em:{" "}
-                        {item.created_at
-                          ? new Date(item.created_at).toLocaleString("pt-BR")
-                          : "-"}
-                      </p>
-
-                      <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
-                        BBOX: {item.min_lon ?? "-"}, {item.min_lat ?? "-"} /{" "}
-                        {item.max_lon ?? "-"}, {item.max_lat ?? "-"}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 md:justify-end">
-                      {!item.is_active && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => activateOrthomosaic(item.id)}
-                          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 px-4 py-2 text-xs font-black text-white transition hover:bg-blue-800 disabled:opacity-60"
-                        >
-                          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                          Ativar
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => deleteOrthomosaic(item)}
-                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white px-4 py-2 text-xs font-black text-red-700 transition hover:bg-red-50 disabled:opacity-60"
-                      >
-                        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                        Excluir
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <section className="rounded-[2rem] border border-slate-200 bg-white p-3 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
             <div
               ref={mapContainerRef}
               style={{
@@ -1548,7 +1271,7 @@ export default function ProjectCoreMapPage() {
             />
           </section>
 
-          <aside className="max-h-[620px] overflow-y-auto rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <aside className="max-h-[620px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             {selectedCitizenGeometry ? (
               <CitizenGeometryDetailsPanel
                 geometry={selectedCitizenGeometry}
@@ -1586,6 +1309,264 @@ export default function ProjectCoreMapPage() {
             )}
           </aside>
         </div>
+
+        <details className="group mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-slate-800">
+            <span>Importar lotes, ortomosaico e gerenciar camadas</span>
+            <span className="text-xs font-semibold text-slate-400 group-open:hidden">Mostrar</span>
+            <span className="hidden text-xs font-semibold text-slate-400 group-open:inline">Ocultar</span>
+          </summary>
+          <div className="border-t border-slate-100 p-5 pb-0">
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-green-800">
+                    <UploadCloud className="h-6 w-6" />
+                  </div>
+
+                  <div>
+                    <h2 className="text-lg font-black text-slate-950">
+                      Importar lotes georreferenciados
+                    </h2>
+
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      Envie KML, GeoJSON ou ZIP contendo Shapefile para vincular
+                      os polígonos aos lotes/selagens do projeto.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <label className="flex cursor-pointer items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
+                  <input
+                    type="file"
+                    accept=".kml,.geojson,.json,.zip,.shp"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      setGeospatialFile(file);
+                      setGeospatialMessage(null);
+                    }}
+                  />
+
+                  {geospatialFile ? geospatialFile.name : "Selecionar arquivo"}
+                </label>
+
+                <button
+                  type="button"
+                  disabled={!geospatialFile || importingGeospatial}
+                  onClick={importGeospatialLots}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-green-800 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {importingGeospatial ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UploadCloud className="h-4 w-4" />
+                  )}
+                  Importar lotes
+                </button>
+              </div>
+            </div>
+
+            {geospatialMessage && (
+              <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">
+                {geospatialMessage}
+              </div>
+            )}
+          </div>
+
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-800">
+                    <MapPinned className="h-6 w-6" />
+                  </div>
+
+                  <div>
+                    <h2 className="text-lg font-black text-slate-950">
+                      Importar ortomosaico drone
+                    </h2>
+
+                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                      Envie um GeoTIFF/COG georreferenciado para exibir o
+                      ortomosaico como camada raster no mapa núcleo. O arquivo
+                      deve possuir CRS válido reconhecido pelo GDAL. Para
+                      Macapá/AP, recomenda-se SIRGAS 2000 EPSG:4674, SIRGAS 2000 /
+                      UTM 22N EPSG:31976, SIRGAS 2000 / UTM 22S EPSG:31982, WGS84
+                      EPSG:4326, WGS84 / UTM 22N EPSG:32622 ou WGS84 / UTM 22S
+                      EPSG:32722.
+                    </p>
+
+                    {orthomosaic && (
+                      <p className="mt-2 text-xs font-bold text-green-700">
+                        Ortomosaico ativo: {orthomosaic.original_filename} ·{" "}
+                        {orthomosaic.width ?? "-"} x {orthomosaic.height ?? "-"}{" "}
+                        px
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {orthomosaic && (
+                  <label className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={showOrthomosaic}
+                      onChange={(event) =>
+                        setShowOrthomosaic(event.target.checked)
+                      }
+                    />
+                    Mostrar ortomosaico
+                  </label>
+                )}
+
+                <label className="flex cursor-pointer items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
+                  <input
+                    type="file"
+                    accept=".tif,.tiff,.geotiff"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      setOrthomosaicFile(file);
+                      setOrthomosaicMessage(null);
+                    }}
+                  />
+
+                  {orthomosaicFile ? orthomosaicFile.name : "Selecionar GeoTIFF"}
+                </label>
+
+                <button
+                  type="button"
+                  disabled={!orthomosaicFile || importingOrthomosaic}
+                  onClick={importOrthomosaic}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-800 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {importingOrthomosaic ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UploadCloud className="h-4 w-4" />
+                  )}
+                  Importar ortomosaico
+                </button>
+              </div>
+            </div>
+
+            {orthomosaicMessage && (
+              <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">
+                {orthomosaicMessage}
+              </div>
+            )}
+          </div>
+
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div>
+                <h2 className="text-lg font-black text-slate-950">
+                  Ortomosaicos importados
+                </h2>
+
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  Gerencie os ortomosaicos enviados para este projeto. Apenas um
+                  ortomosaico fica ativo como camada raster no mapa núcleo.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={loadOrthomosaics}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Atualizar lista
+              </button>
+            </div>
+
+            {loadingOrthomosaics ? (
+              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm font-bold text-slate-600">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Carregando ortomosaicos...
+              </div>
+            ) : orthomosaics.length === 0 ? (
+              <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm font-semibold text-slate-500">
+                Nenhum ortomosaico importado para este projeto.
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-3">
+                {orthomosaics.map((item) => {
+                  const busy = orthomosaicActionId === item.id;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="grid gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 md:grid-cols-[1fr_auto] md:items-center"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-black text-slate-950">
+                            {item.original_filename}
+                          </p>
+
+                          {item.is_active ? (
+                            <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-black text-green-800">
+                              Ativo
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-black text-slate-700">
+                              Inativo
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-2 text-xs font-semibold leading-5 text-slate-500">
+                          CRS: {item.crs || "-"} · Dimensão: {item.width || "-"} x{" "}
+                          {item.height || "-"} px · Enviado em:{" "}
+                          {item.created_at
+                            ? new Date(item.created_at).toLocaleString("pt-BR")
+                            : "-"}
+                        </p>
+
+                        <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
+                          BBOX: {item.min_lon ?? "-"}, {item.min_lat ?? "-"} /{" "}
+                          {item.max_lon ?? "-"}, {item.max_lat ?? "-"}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 md:justify-end">
+                        {!item.is_active && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => activateOrthomosaic(item.id)}
+                            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 px-4 py-2 text-xs font-black text-white transition hover:bg-blue-800 disabled:opacity-60"
+                          >
+                            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                            Ativar
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => deleteOrthomosaic(item)}
+                          className="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white px-4 py-2 text-xs font-black text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+                        >
+                          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+                          Excluir
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          </div>
+        </details>
       </section>
     </main>
   );
@@ -1637,7 +1618,7 @@ function CitizenGeometryDetailsPanel({
     <div>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-purple-700">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-purple-700">
             Vetorização de campo
           </p>
 
@@ -2063,11 +2044,11 @@ function LotDetailsPanel({
     <div>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-green-700">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
             Lote selecionado
           </p>
 
-          <h2 className="mt-2 text-3xl font-black">Lote {lot.code}</h2>
+          <h2 className="mt-2 text-2xl font-extrabold">Lote {lot.code}</h2>
 
           <p className="mt-2 text-sm font-semibold text-slate-500">
             Status técnico: {normalizeLabel(lot.technical_status)}

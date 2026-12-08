@@ -12,7 +12,7 @@ from app.schemas.mobile import (
     MobileUserResponse,
 )
 
-router = APIRouter(prefix="/mobile", tags=["BIOME REURB CAMPO"])
+router = APIRouter(prefix="/mobile", tags=["Amazonika REURB CAMPO"])
 
 
 ROLE_DEFAULT_PERMISSIONS: dict[str, set[str]] = {

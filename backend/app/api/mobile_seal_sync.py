@@ -25,7 +25,7 @@ from app.schemas.mobile_seal_sync import (
     SealCodeReservationResponse,
 )
 
-router = APIRouter(prefix="/mobile", tags=["BIOME REURB CAMPO"])
+router = APIRouter(prefix="/mobile", tags=["Amazonika REURB CAMPO"])
 
 
 def _utcnow() -> datetime:

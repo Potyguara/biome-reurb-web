@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   Building2,
   FileText,
   FolderPlus,
@@ -123,21 +122,13 @@ export default function NewProjectPage() {
     <main className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
         <div className="mx-auto max-w-7xl px-6 py-5">
-          <button
-            type="button"
-            onClick={() => router.push("/admin")}
-            className="mb-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao painel
-          </button>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.35em] text-green-700">
-                BIOME REURB
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
+                Amazonika REURB
               </p>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
                 Novo Projeto REURB
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -248,7 +239,7 @@ export default function NewProjectPage() {
                   onChange={(value) =>
                     updateField("technical_responsible", value)
                   }
-                  placeholder="Ex.: Equipe Técnica BIOME"
+                  placeholder="Ex.: Equipe Técnica Amazonika"
                 />
 
                 <TextField
@@ -299,7 +290,7 @@ export default function NewProjectPage() {
           </div>
 
           <aside className="space-y-6">
-            <div className="rounded-[2rem] bg-green-950 p-6 text-white shadow-xl shadow-green-950/15">
+            <div className="rounded-2xl bg-green-950 p-6 text-white shadow-xl shadow-green-950/15">
               <Building2 className="h-10 w-10 text-green-200" />
 
               <h2 className="mt-5 text-xl font-black">
@@ -361,7 +352,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
       <div className="mb-6 flex items-start gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-50 text-green-800">
           <Icon className="h-6 w-6" />

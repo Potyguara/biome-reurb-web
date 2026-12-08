@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    app_name: str = "BIOME REURB API"
+    app_name: str = "Amazonika REURB API"
     app_env: str = "development"
     secret_key: str
     access_token_expire_minutes: int = 1440

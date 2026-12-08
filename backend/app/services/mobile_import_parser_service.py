@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 class MobileImportParserService:
     """
-    Parser incremental para pacotes exportados pelo app mobile BIOME REURB.
+    Parser incremental para pacotes exportados pelo app mobile Amazonika REURB.
 
     Regras:
     - Não apaga registros anteriores.

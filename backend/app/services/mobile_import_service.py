@@ -26,7 +26,7 @@ def _payload(data: dict[str, Any]) -> dict[str, Any]:
     O app Flutter exporta os dados neste formato:
 
     {
-        "app": "BIOME REURB",
+        "app": "Amazonika REURB",
         "resumo": {...},
         "dados": {
             "projetos": [],
@@ -121,7 +121,7 @@ def find_export_json(extracted_dir: Path) -> Path | None:
     if not json_files:
         return None
 
-    # Prioriza dados.json, que é o arquivo real do BIOME REURB.
+    # Prioriza dados.json, que é o arquivo real da plataforma Amazonika REURB.
     for path in json_files:
         if path.name.lower() == "dados.json":
             return path

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -508,27 +507,19 @@ async function saveUser() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6">
-          <button
-            type="button"
-            onClick={() => router.push("/admin")}
-            className="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao painel
-          </button>
 
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.45em] text-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
                 Administração
               </p>
 
-              <h1 className="mt-3 text-4xl font-black tracking-tight">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight">
                 Usuários e permissões
               </h1>
 
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                Gerencie o acesso administrativo ao sistema BIOME REURB. O
+                Gerencie o acesso administrativo ao sistema Amazonika REURB. O
                 cidadão permanece usando apenas a consulta pública por CPF e
                 código da selagem.
               </p>
@@ -560,40 +551,40 @@ async function saveUser() {
         )}
 
         <div className="mb-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <UserCog className="h-7 w-7 text-green-700" />
             <p className="mt-4 text-sm font-bold text-slate-500">
               Usuários cadastrados
             </p>
-            <p className="mt-1 text-3xl font-black">{users.length}</p>
+            <p className="mt-1 text-2xl font-extrabold">{users.length}</p>
           </div>
 
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <CheckCircle2 className="h-7 w-7 text-green-700" />
             <p className="mt-4 text-sm font-bold text-slate-500">
               Usuários ativos
             </p>
-            <p className="mt-1 text-3xl font-black">{activeUsers}</p>
+            <p className="mt-1 text-2xl font-extrabold">{activeUsers}</p>
           </div>
 
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <ShieldCheck className="h-7 w-7 text-green-700" />
             <p className="mt-4 text-sm font-bold text-slate-500">
-              Admins BIOME
+              Admins Amazonika
             </p>
-            <p className="mt-1 text-3xl font-black">{adminUsers}</p>
+            <p className="mt-1 text-2xl font-extrabold">{adminUsers}</p>
           </div>
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-          <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black">
                   {isEditing ? "Editar usuário" : "Novo usuário"}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Admin BIOME acessa tudo. Analista Prefeitura acessa o painel
+                  Admin Amazonika acessa tudo. Analista Prefeitura acessa o painel
                   técnico, sem gerenciar usuários.
                 </p>
               </div>
@@ -698,7 +689,7 @@ async function saveUser() {
   }
   className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold outline-none transition focus:border-green-700"
 >
-  <option value="admin">Admin BIOME</option>
+  <option value="admin">Admin Amazonika</option>
   <option value="analyst">Analista Prefeitura</option>
 </select>
 {!form.is_global_admin && (
@@ -788,12 +779,12 @@ async function saveUser() {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black">Usuários cadastrados</h2>
                 <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Controle de acesso administrativo ao painel BIOME REURB.
+                  Controle de acesso administrativo ao painel Amazonika REURB.
                 </p>
               </div>
             </div>
@@ -941,7 +932,7 @@ async function saveUser() {
 
       {passwordUser && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 px-4">
-          <div className="w-full max-w-md rounded-[2rem] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h2 className="text-xl font-black">Redefinir senha</h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">

@@ -688,7 +688,7 @@ def _generate_lot_dossier_pdf(
     story.append(Spacer(1, 0.3 * cm))
     story.append(
         Paragraph(
-            "Documento gerado automaticamente pelo BIOME REURB para subsidiar "
+            "Documento gerado automaticamente pela plataforma Amazonika REURB para subsidiar "
             "a análise técnico-cadastral e documental do lote. Esta ficha não "
             "substitui planta topográfica, memorial descritivo ou ato administrativo "
             "formal de regularização fundiária.",
@@ -5141,7 +5141,7 @@ def export_project_geospatial_package(
             ]
         )
 
-    metadata = f"""PACOTE GEOESPACIAL BIOME REURB
+    metadata = f"""PACOTE GEOESPACIAL AMAZONIKA REURB
 
 Projeto: {project.name}
 Município/UF: {project.municipality}/{project.state}
@@ -5168,7 +5168,7 @@ shp/lotes_pendentes.zip
 shp/selagens.zip
 
 Observação:
-Este pacote é produto técnico-cadastral e geoespacial consolidado pelo BIOME REURB.
+Este pacote é produto técnico-cadastral e geoespacial consolidado pela plataforma Amazonika REURB.
 As plantas e memoriais descritivos formais poderão ser gerados posteriormente em software topográfico, como Métrica TOPO, a partir da base saneada.
 """
 
@@ -5451,7 +5451,7 @@ def export_project_metricatopo_package(
                     "ordem": index,
                     "longitude": lon,
                     "latitude": lat,
-                    "observacao": "Vértice extraído da geometria validada no BIOME REURB.",
+                    "observacao": "Vértice extraído da geometria validada na plataforma Amazonika REURB.",
                 }
             )
 
@@ -5572,7 +5572,7 @@ def export_project_metricatopo_package(
             ]
         )
 
-    metadata = f"""PACOTE MÉTRICA TOPO - BIOME REURB
+    metadata = f"""PACOTE MÉTRICA TOPO - AMAZONIKA REURB
 
 Projeto: {project.name}
 Município/UF: {project.municipality}/{project.state}
@@ -5581,11 +5581,11 @@ Data de geração: {datetime.now().strftime("%d/%m/%Y %H:%M")}
 
 Critério de seleção:
 - Foram exportados apenas lotes marcados como aptos para peças técnicas.
-- Foram exportados apenas lotes com geometria disponível no BIOME REURB.
+- Foram exportados apenas lotes com geometria disponível na plataforma Amazonika REURB.
 
 Sistema de referência:
 - Coordenadas geográficas em SIRGAS 2000 / EPSG:4326, quando aplicável.
-- Os vértices foram extraídos da geometria validada armazenada no BIOME REURB.
+- Os vértices foram extraídos da geometria validada armazenada na plataforma Amazonika REURB.
 
 Conteúdo:
 01_lotes_aptos_metricatopo.geojson
@@ -5882,7 +5882,7 @@ def export_project_lots_dossiers(
                 atributos_buffer.getvalue(),
             )
 
-            metadados = f"""DOSSIÊ INDIVIDUAL DO LOTE - BIOME REURB
+            metadados = f"""DOSSIÊ INDIVIDUAL DO LOTE - AMAZONIKA REURB
 
 Projeto: {project.name}
 Município/UF: {project.municipality}/{project.state}
@@ -6177,7 +6177,7 @@ def export_single_lot_dossier(
             atributos_buffer.getvalue(),
         )
 
-        metadados = f"""DOSSIÊ INDIVIDUAL DO LOTE - BIOME REURB
+        metadados = f"""DOSSIÊ INDIVIDUAL DO LOTE - AMAZONIKA REURB
 
 Projeto: {project.name}
 Município/UF: {project.municipality}/{project.state}

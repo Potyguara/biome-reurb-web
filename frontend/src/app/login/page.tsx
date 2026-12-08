@@ -20,8 +20,8 @@ import { api, setAuthToken } from "@/lib/api";
 export default function LoginPage() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("admin@biomereurb.com.br");
-  const [password, setPassword] = useState("Admin@123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -59,7 +59,7 @@ async function handleSubmit(event: FormEvent) {
 }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,#2e7d32_0%,#0b3d16_38%,#061f0d_100%)] text-white">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,#1f5c12_0%,#17201a_42%,#0f1311_100%)] text-white">
       <div className="mx-auto grid min-h-screen max-w-7xl grid-cols-1 px-6 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
         <section className="hidden lg:block">
           <Link
@@ -71,9 +71,16 @@ async function handleSubmit(event: FormEvent) {
           </Link>
 
           <div className="mt-20 max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-[0.45em] text-green-200">
-              BIOME REURB
-            </p>
+            <div className="flex items-center gap-4">
+              <img
+                src="/brand/amazonika-simbolo.png"
+                alt="Amazonika Engenharia"
+                className="h-14 w-auto"
+              />
+              <p className="text-sm font-bold uppercase tracking-[0.45em] text-green-200">
+                Amazonika REURB
+              </p>
+            </div>
 
             <h1 className="mt-5 text-5xl font-black leading-tight tracking-tight">
               Regularização fundiária com gestão técnica, social, documental e
@@ -127,12 +134,16 @@ async function handleSubmit(event: FormEvent) {
 
             <div className="overflow-hidden rounded-[2rem] border border-white/15 bg-white shadow-2xl shadow-black/30">
               <div className="bg-gradient-to-br from-green-50 to-white px-8 pb-6 pt-8 text-center text-slate-900">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-green-900 text-white shadow-lg shadow-green-900/30">
-                  <ShieldCheck className="h-7 w-7" />
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 p-2.5 shadow-lg shadow-slate-900/30">
+                  <img
+                    src="/brand/amazonika-simbolo.png"
+                    alt="Amazonika Engenharia"
+                    className="h-full w-auto"
+                  />
                 </div>
 
                 <p className="mt-5 text-xs font-black uppercase tracking-[0.35em] text-green-700">
-                  BIOME REURB
+                  Amazonika REURB
                 </p>
 
                 <h2 className="mt-2 text-3xl font-black tracking-tight">

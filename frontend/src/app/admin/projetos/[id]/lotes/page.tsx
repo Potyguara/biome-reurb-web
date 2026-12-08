@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   CheckCircle2,
   Eye,
   Layers,
@@ -169,22 +168,14 @@ export default function ProjectLotsPage() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-6 py-6">
-          <button
-            type="button"
-            onClick={() => router.push(`/admin/projetos/${projectId}`)}
-            className="mb-5 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao projeto
-          </button>
 
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.35em] text-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
                 Lotes do núcleo
               </p>
 
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
                 {project?.name ?? "Projeto REURB"}
               </h1>
 
@@ -248,7 +239,7 @@ export default function ProjectLotsPage() {
           />
         </div>
 
-        <section className="mt-8 rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
+        <section className="mt-8 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
           <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
               <h2 className="text-xl font-black text-slate-900">
@@ -383,10 +374,10 @@ function StatCard({
   subtitle?: string;
 }) {
   return (
-    <div className="rounded-[1.5rem] border border-slate-100 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
       <Icon className="h-7 w-7 text-green-800" />
       <p className="mt-4 text-sm font-semibold text-slate-500">{title}</p>
-      <p className="mt-1 text-3xl font-black text-slate-900">{value}</p>
+      <p className="mt-1 text-2xl font-extrabold text-slate-900">{value}</p>
 
       {subtitle && (
         <p className="mt-2 text-xs font-bold text-slate-400">{subtitle}</p>
