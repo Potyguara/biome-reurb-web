@@ -766,12 +766,12 @@ export default function ProjectCoreMapPage() {
         });
 
         const claroTecnico = L.tileLayer(
-          "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+          // A CARTO passou a exigir chave ("API KEY REQUIRED" sobre o mapa).
+          "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
           {
-            subdomains: "abcd",
             maxZoom: 22,
-            maxNativeZoom: 20,
-            attribution: "&copy; OpenStreetMap &copy; CARTO",
+            maxNativeZoom: 16,
+            attribution: "Tiles &copy; Esri",
           },
         );
 
@@ -805,7 +805,62 @@ export default function ProjectCoreMapPage() {
           },
         );
 
-        claroTecnico.addTo(mapRef.current);
+        /*
+         * Google (Map Tiles API oficial), só quando houver chave no build:
+         * NEXT_PUBLIC_GOOGLE_MAPS_API_KEY. Cada tipo de mapa pede uma sessão.
+         */
+        const googleKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+        const googleLayers: Record<string, L.TileLayer> = {};
+
+        if (googleKey) {
+          const googleTypes: Array<[string, Record<string, unknown>]> = [
+            ["Google Satélite", { mapType: "satellite" }],
+            [
+              "Google Híbrido",
+              { mapType: "satellite", layerTypes: ["layerRoadmap"] },
+            ],
+            ["Google Mapa", { mapType: "roadmap" }],
+          ];
+
+          for (const [label, options] of googleTypes) {
+            try {
+              const response = await fetch(
+                `https://tile.googleapis.com/v1/createSession?key=${googleKey}`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    ...options,
+                    language: "pt-BR",
+                    region: "BR",
+                  }),
+                },
+              );
+
+              if (!response.ok) continue;
+
+              const { session } = (await response.json()) as {
+                session: string;
+              };
+
+              googleLayers[label] = L.tileLayer(
+                `https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${session}&key=${googleKey}`,
+                {
+                  maxZoom: 22,
+                  maxNativeZoom: 21,
+                  attribution: "Imagens &copy; Google",
+                },
+              );
+            } catch {
+              // Sem a camada do Google o mapa segue com as demais bases.
+            }
+          }
+        }
+
+        // Sem checar "cancelled": o mapa já existe e precisa das camadas.
+        if (!mapRef.current) return;
+
+        (googleLayers["Google Satélite"] ?? claroTecnico).addTo(mapRef.current);
 
         /*
          * Camada da geometria técnica/oficial.
@@ -828,9 +883,10 @@ export default function ProjectCoreMapPage() {
           L.control
             .layers(
               {
+                ...googleLayers,
                 "Claro técnico": claroTecnico,
                 "Mapa padrão": mapaPadrao,
-                Satélite: satelite,
+                "Satélite Esri": satelite,
               },
               {
                 "Lotes técnicos / base cartográfica": layerRef.current,

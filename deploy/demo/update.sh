@@ -15,5 +15,8 @@ echo "Demo em: $(git -C "$DEMO_REPO" log -1 --format='%h %s')"
 
 PROD_NET=$(docker inspect biome_reurb_caddy -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' | awk '{print $1}')
 export PROD_NET
+# Chave opcional do Google Maps: linha GOOGLE_MAPS_API_KEY=... no .env da demo.
+GOOGLE_MAPS_API_KEY=$(grep -E '^GOOGLE_MAPS_API_KEY=' /opt/biome-reurb-demo/.env | tail -1 | cut -d= -f2- | tr -d '"' || true)
+export GOOGLE_MAPS_API_KEY
 docker compose -f "$DEMO_REPO/deploy/demo/compose.yaml" up -d --build backend frontend
 echo "Pronto: https://reurb.amazonikaengenharia.com.br"

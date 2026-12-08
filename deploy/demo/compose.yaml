@@ -45,6 +45,8 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: /api
+        # Chave do Google Maps (Map Tiles API), lida do .env da demo.
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
     container_name: reurb_demo_frontend
     restart: unless-stopped
     environment:
