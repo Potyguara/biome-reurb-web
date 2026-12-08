@@ -53,11 +53,16 @@ fi
 
 echo "== Build e subida do backend e frontend da demo (alguns minutos)"
 $DC up -d --build backend frontend
-until [ "$(docker inspect -f '{{.State.Running}}' reurb_demo_backend)" = true ]; do sleep 2; done
-sleep 5
+echo "Aguardando o backend da demo responder..."
+for i in $(seq 1 60); do
+  if docker exec reurb_demo_backend curl -sf http://localhost:8000/health > /dev/null 2>&1; then break; fi
+  sleep 3
+done
+docker exec reurb_demo_backend curl -sf http://localhost:8000/health || { echo "ERRO: backend da demo não respondeu. Logs:"; docker logs --tail 40 reurb_demo_backend; exit 1; }
+echo
 
 echo "== Perfis, permissões e admin da demo"
-$DC exec -T backend python -m app.scripts.seed_initial_data > /dev/null
+$DC exec -T backend python -m app.scripts.seed_initial_data | head -1
 ADMIN_PASS="Demo-$(openssl rand -hex 4)"
 $DC exec -T -e ADMIN_PASS="$ADMIN_PASS" backend python - <<'PY'
 import os
