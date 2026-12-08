@@ -66,7 +66,7 @@ docker exec reurb_demo_backend curl -sf http://localhost:8000/health || { echo "
 echo
 
 echo "== Perfis, permissões e admin da demo"
-$DC exec -T backend python -m app.scripts.seed_initial_data | head -1
+$DC exec -T backend python -m app.scripts.seed_initial_data | grep -v -i senha || true
 ADMIN_PASS="Demo-$(openssl rand -hex 4)"
 $DC exec -T -e ADMIN_PASS="$ADMIN_PASS" backend python - <<'PY'
 import os
