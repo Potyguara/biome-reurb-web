@@ -1,5 +1,7 @@
 import type * as Leaflet from "leaflet";
 
+import { api } from "@/lib/api";
+
 /*
  * Mapas de fundo compartilhados pelo mapa do núcleo e pela tela do lote.
  *
@@ -20,7 +22,10 @@ export async function createBaseLayers(L: typeof Leaflet): Promise<{
   if (googleKey) {
     const googleTypes: Array<[string, Record<string, unknown>]> = [
       ["Google Satélite", { mapType: "satellite" }],
-      ["Google Híbrido", { mapType: "satellite", layerTypes: ["layerRoadmap"] }],
+      [
+        "Google Híbrido",
+        { mapType: "satellite", layerTypes: ["layerRoadmap"] },
+      ],
       ["Google Mapa", { mapType: "roadmap" }],
     ];
 
@@ -32,7 +37,11 @@ export async function createBaseLayers(L: typeof Leaflet): Promise<{
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...options, language: "pt-BR", region: "BR" }),
+              body: JSON.stringify({
+                ...options,
+                language: "pt-BR",
+                region: "BR",
+              }),
             },
           );
 
@@ -49,7 +58,11 @@ export async function createBaseLayers(L: typeof Leaflet): Promise<{
 
           layers[label] = L.tileLayer(
             `https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session=${session}&key=${googleKey}`,
-            { maxZoom: 22, maxNativeZoom: 21, attribution: "Imagens &copy; Google" },
+            {
+              maxZoom: 22,
+              maxNativeZoom: 21,
+              attribution: "Imagens &copy; Google",
+            },
           );
         } catch (error) {
           console.warn("Google Map Tiles indisponível", error);
@@ -86,4 +99,62 @@ export async function createBaseLayers(L: typeof Leaflet): Promise<{
     layers: ordered,
     defaultLayer: ordered["Google Satélite"] ?? claroTecnico,
   };
+}
+
+type ActiveOrthomosaic = {
+  id: string;
+  min_lon: number | null;
+  min_lat: number | null;
+  max_lon: number | null;
+  max_lat: number | null;
+};
+
+/*
+ * Ortomosaico ativo do projeto como camada sobre o mapa de fundo.
+ * Devolve null quando o projeto não tem ortomosaico ou ele não tem limites.
+ */
+export async function loadActiveOrthomosaicLayer(
+  L: typeof Leaflet,
+  projectId: string,
+): Promise<Leaflet.ImageOverlay | null> {
+  try {
+    const { data: item } = await api.get<ActiveOrthomosaic | null>(
+      `/projects/${projectId}/orthomosaic`,
+    );
+
+    if (
+      !item ||
+      item.min_lat === null ||
+      item.min_lon === null ||
+      item.max_lat === null ||
+      item.max_lon === null
+    ) {
+      return null;
+    }
+
+    const preview = await api.get(
+      `/projects/${projectId}/orthomosaic/${item.id}/preview.png`,
+      { responseType: "blob" },
+    );
+
+    const url = URL.createObjectURL(
+      new Blob([preview.data], { type: "image/png" }),
+    );
+
+    const overlay = L.imageOverlay(
+      url,
+      [
+        [item.min_lat, item.min_lon],
+        [item.max_lat, item.max_lon],
+      ],
+      { opacity: 0.95, interactive: false },
+    );
+
+    overlay.on("remove", () => URL.revokeObjectURL(url));
+
+    return overlay;
+  } catch (error) {
+    console.warn("Ortomosaico do projeto indisponível", error);
+    return null;
+  }
 }

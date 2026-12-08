@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 import { api, clearToken, getStoredToken, setAuthToken } from "@/lib/api";
-import { createBaseLayers } from "@/lib/basemaps";
+import { createBaseLayers, loadActiveOrthomosaicLayer } from "@/lib/basemaps";
 
 type GeoJsonGeometry = {
   type: "Polygon" | "MultiPolygon";
@@ -522,18 +522,27 @@ useEffect(() => {
           preferCanvas: true,
         });
 
-        const baseLayers = await createBaseLayers(L);
+        const [baseLayers, orthomosaicLayer] = await Promise.all([
+          createBaseLayers(L),
+          loadActiveOrthomosaicLayer(L, projectId),
+        ]);
 
         if (!mapRef.current) return;
 
         baseLayers.defaultLayer.addTo(mapRef.current);
+
+        // Ortomosaico do drone ligado por padrão, abaixo do lote.
+        if (orthomosaicLayer) {
+          orthomosaicLayer.addTo(mapRef.current);
+          orthomosaicLayer.bringToBack();
+        }
 
         L.control
           .layers(
             {
               ...baseLayers.layers,
             },
-            {},
+            orthomosaicLayer ? { "Ortomosaico drone": orthomosaicLayer } : {},
             {
               collapsed: false,
               position: "topright",
