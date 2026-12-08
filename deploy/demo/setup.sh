@@ -23,7 +23,7 @@ if [ ! -f "$DEMO/.env" ]; then
     echo "POSTGRES_DB=reurb_demo"
     echo "POSTGRES_USER=reurb_demo"
     echo "POSTGRES_PASSWORD=$DBPASS"
-    echo "DATABASE_URL=postgresql+psycopg://reurb_demo:$DBPASS@db:5432/reurb_demo"
+    echo "DATABASE_URL=postgresql+psycopg://reurb_demo:$DBPASS@reurb_demo_db:5432/reurb_demo"
     echo "SECRET_KEY=$(openssl rand -hex 32)"
     echo "APP_ENV=demo"
     echo "CORS_ORIGINS=https://$DOMAIN"
@@ -31,6 +31,10 @@ if [ ! -f "$DEMO/.env" ]; then
   chmod 600 "$DEMO/.env"
   echo "Criado $DEMO/.env"
 fi
+
+# O nome "db" também existe na rede da produção; a demo usa sempre o nome
+# exclusivo do container para nunca tentar o banco de produção.
+sed -i 's/@db:5432\//@reurb_demo_db:5432\//' "$DEMO/.env"
 
 DC="docker compose -f $HERE/compose.yaml"
 
