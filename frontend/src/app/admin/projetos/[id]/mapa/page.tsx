@@ -770,6 +770,7 @@ export default function ProjectCoreMapPage() {
           {
             subdomains: "abcd",
             maxZoom: 22,
+            maxNativeZoom: 20,
             attribution: "&copy; OpenStreetMap &copy; CARTO",
           },
         );
@@ -778,7 +779,8 @@ export default function ProjectCoreMapPage() {
           "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
           {
             subdomains: "abc",
-            maxZoom: 20,
+            maxZoom: 22,
+            maxNativeZoom: 19,
             attribution: "&copy; OpenStreetMap Humanitarian",
           },
         );
@@ -787,6 +789,9 @@ export default function ProjectCoreMapPage() {
           "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
           {
             maxZoom: 22,
+            // Acima do zoom 18 a Esri não tem imagem em boa parte do Amapá
+            // ("Map data not yet available"); o Leaflet amplia o zoom 18.
+            maxNativeZoom: 18,
             attribution: "Tiles &copy; Esri",
           },
         );
@@ -795,6 +800,7 @@ export default function ProjectCoreMapPage() {
           "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
           {
             maxZoom: 22,
+            maxNativeZoom: 18,
             attribution: "Labels &copy; Esri",
           },
         );
@@ -910,7 +916,7 @@ export default function ProjectCoreMapPage() {
           polygon.bindTooltip(lot.code.split("-").pop() ?? lot.code, {
             permanent: true,
             direction: "center",
-            offset: [0, -10],
+            offset: [0, -18],
             className: "lot-label",
           });
 
@@ -962,7 +968,7 @@ export default function ProjectCoreMapPage() {
           const sealPoint: [number, number] = [seal.latitude, seal.longitude];
 
           const sealMarker = L.circleMarker(sealPoint, {
-            radius: 5,
+            radius: 4,
             color: "#111827",
             fillColor: "#ffffff",
             fillOpacity: 1,
