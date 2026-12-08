@@ -790,8 +790,8 @@ export default function ProjectCoreMapPage() {
           {
             maxZoom: 22,
             // Acima do zoom 18 a Esri não tem imagem em boa parte do Amapá
-            // ("Map data not yet available"); o Leaflet amplia o zoom 18.
-            maxNativeZoom: 18,
+            // ("Map data not yet available"); o Leaflet amplia o zoom 17.
+            maxNativeZoom: 17,
             attribution: "Tiles &copy; Esri",
           },
         );
@@ -837,7 +837,14 @@ export default function ProjectCoreMapPage() {
                 },
               );
 
-              if (!response.ok) continue;
+              if (!response.ok) {
+                console.warn(
+                  "Google Map Tiles: sessão recusada",
+                  response.status,
+                  await response.text(),
+                );
+                continue;
+              }
 
               const { session } = (await response.json()) as {
                 session: string;
