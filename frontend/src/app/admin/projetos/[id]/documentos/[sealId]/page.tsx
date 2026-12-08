@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowLeft,
   BadgeCheck,
   Download,
   FileText,
@@ -325,18 +324,6 @@ export default function DocumentFolderPage() {
             ? `${folder.responsible_name} · CPF ${formatCpf(folder.responsible_cpf)}`
             : null
         }
-        backAction={
-          <button
-            type="button"
-            onClick={() =>
-              router.push(`/admin/projetos/${projectId}/documentos`)
-            }
-            className="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar às pastas
-          </button>
-        }
         actions={
           <button
             type="button"
@@ -356,7 +343,7 @@ export default function DocumentFolderPage() {
 
       <section className="mx-auto max-w-7xl space-y-6 px-6 py-8">
         {loading && !folder ? (
-          <div className="rounded-[2rem] bg-white p-12 text-center shadow-sm">
+          <div className="rounded-2xl bg-white p-12 text-center shadow-sm">
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-green-700" />
             <p className="mt-4 font-bold text-slate-600">
               Carregando pasta documental...

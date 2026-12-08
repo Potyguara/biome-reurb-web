@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowLeft,
   BadgeCheck,
   Download,
   FileArchive,
@@ -633,22 +632,14 @@ export default function ProjectExportsPage() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8">
-          <button
-            type="button"
-            onClick={() => router.push(`/admin/projetos/${projectId}`)}
-            className="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao projeto
-          </button>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.45em] text-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
                 Produtos técnicos
               </p>
 
-              <h1 className="mt-3 text-4xl font-black tracking-tight">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight">
                 Exportações REURB
               </h1>
 
@@ -684,7 +675,7 @@ export default function ProjectExportsPage() {
 
       <section className="mx-auto max-w-7xl px-6 py-8">
         {loading && (
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-10 text-center shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-green-700" />
             <p className="mt-4 font-bold text-slate-700">
               Carregando produtos técnicos...
@@ -803,7 +794,7 @@ export default function ProjectExportsPage() {
               />
             </div>
 
-            <div className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-start gap-4">
                 <div className="rounded-2xl bg-green-50 p-3 text-green-800">
                   <PackageCheck className="h-6 w-6" />
@@ -850,10 +841,10 @@ function SummaryCard({
   detail?: string;
 }) {
   return (
-    <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="text-green-700">{icon}</div>
       <p className="mt-5 text-sm font-bold text-slate-500">{title}</p>
-      <p className="mt-2 text-4xl font-black text-slate-950">{value}</p>
+      <p className="mt-2 text-2xl font-extrabold text-slate-950">{value}</p>
       {detail && (
         <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
           {detail}
@@ -865,11 +856,11 @@ function SummaryCard({
 
 function SmallInfoCard({ title, value }: { title: string; value: string }) {
   return (
-    <div className="rounded-[1.25rem] border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <p className="text-xs font-black uppercase tracking-wider text-slate-400">
         {title}
       </p>
-      <p className="mt-2 text-3xl font-black text-slate-950">{value}</p>
+      <p className="mt-2 text-2xl font-extrabold text-slate-950">{value}</p>
     </div>
   );
 }
@@ -894,7 +885,7 @@ function ExportCard({
   enabled: boolean;
 }) {
   return (
-    <article className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex items-start gap-4">
         <div className="rounded-2xl bg-green-50 p-4 text-green-800">{icon}</div>
 
@@ -949,7 +940,7 @@ function FeedbackModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 px-4">
-      <div className="w-full max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
         <div
           className={`rounded-3xl p-5 ${
             isError

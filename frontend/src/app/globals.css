@@ -14,17 +14,39 @@
   --color-green-800: oklch(45% 0.14 141);
   --color-green-900: oklch(34% 0.085 142);
   --color-green-950: oklch(22% 0.03 150);
+
+  /* Cantos mais sóbrios e sombras discretas: visual de ferramenta técnica. */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 20 / 0.06);
+  --shadow: 0 1px 3px 0 rgb(16 24 20 / 0.08), 0 1px 2px -1px rgb(16 24 20 / 0.06);
+  --shadow-md: 0 4px 10px -2px rgb(16 24 20 / 0.08), 0 2px 4px -2px rgb(16 24 20 / 0.05);
+  --shadow-lg: 0 10px 24px -6px rgb(16 24 20 / 0.12);
+  --shadow-xl: 0 16px 32px -8px rgb(16 24 20 / 0.14);
+  --shadow-2xl: 0 24px 48px -12px rgb(16 24 20 / 0.2);
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root {
   --amazonika-green: #208c01;
   --amazonika-green-bright: #65e504;
-  --amazonika-graphite: #1d1f1f;
+  --amazonika-graphite: #161918;
+  --surface: #f4f6f5;
 }
 
 body {
-  background: #f7f8f7;
+  background: var(--surface);
   color: #1d1f1f;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dentro do painel o fundo e a largura vêm do layout. */
+.admin-content main {
+  min-height: calc(100vh - 3.5rem);
+  background: var(--surface);
 }
 
 button,
@@ -66,15 +88,17 @@ textarea {
 
 .lot-label {
   border: 0 !important;
-  border-radius: 999px !important;
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #0f172a !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16) !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.08em !important;
-  padding: 4px 8px !important;
-  text-transform: uppercase !important;
+  background: transparent !important;
+  color: #1d1f1f !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  padding: 0 !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 4px #fff !important;
 }
 
 .lot-label::before {

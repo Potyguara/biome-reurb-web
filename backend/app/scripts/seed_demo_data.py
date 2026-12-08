@@ -40,7 +40,7 @@ M_LON = 1 / (111_320 * math.cos(math.radians(ORIGIN_LAT)))
 
 BLOCKS = ["A", "B", "C", "D"]
 LOTS_PER_SIDE = 6  # 2 fileiras de 6 lotes por quadra = 12 lotes
-LOT_W, LOT_D, STREET = 12.0, 25.0, 14.0
+LOT_W, LOT_D, STREET = 15.0, 28.0, 14.0
 
 FIRST = [
     "Maria", "José", "Ana", "Francisco", "Antônia", "João", "Raimunda",
@@ -99,7 +99,8 @@ def sample_document(path: Path, title: str, subtitle: str) -> int:
         font_big = ImageFont.truetype("DejaVuSans-Bold.ttf", 64)
         font = ImageFont.truetype("DejaVuSans.ttf", 36)
     except OSError:
-        font_big = font = ImageFont.load_default()
+        font_big = ImageFont.load_default(size=64)
+        font = ImageFont.load_default(size=36)
     draw.rectangle([0, 0, 1240, 180], fill="#1d1f1f")
     draw.rectangle([0, 180, 1240, 196], fill="#208c01")
     draw.text((70, 60), "AMAZONIKA REURB", fill="white", font=font_big)

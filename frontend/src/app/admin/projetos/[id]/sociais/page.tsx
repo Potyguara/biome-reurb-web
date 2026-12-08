@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowLeft,
   BadgeCheck,
   Banknote,
   Eye,
@@ -545,22 +544,14 @@ export default function ProjectSocialsPage() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8">
-          <button
-            type="button"
-            onClick={() => router.push(`/admin/projetos/${projectId}`)}
-            className="inline-flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar ao projeto
-          </button>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.45em] text-green-700">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
                 Cadastro social
               </p>
 
-              <h1 className="mt-3 text-4xl font-black tracking-tight">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight">
                 Conferência social
               </h1>
 
@@ -618,7 +609,7 @@ export default function ProjectSocialsPage() {
           />
         </div>
 
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
               <h2 className="text-2xl font-black">
@@ -698,7 +689,7 @@ export default function ProjectSocialsPage() {
                 return (
                   <article
                     key={record.id}
-                    className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6"
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-6"
                   >
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
@@ -887,10 +878,10 @@ function SummaryCard({
   value: string;
 }) {
   return (
-    <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="text-green-700">{icon}</div>
       <p className="mt-5 text-sm font-bold text-slate-500">{title}</p>
-      <p className="mt-2 text-4xl font-black text-slate-950">{value}</p>
+      <p className="mt-2 text-2xl font-extrabold text-slate-950">{value}</p>
     </div>
   );
 }
@@ -974,10 +965,10 @@ function SocialEditModal({
 
   return (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-8">
-      <div className="w-full max-w-5xl rounded-[2rem] bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-5xl rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.35em] text-green-700">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-green-700">
               Edição administrativa
             </p>
             <h2 className="mt-2 text-2xl font-black text-slate-950">
@@ -1209,7 +1200,7 @@ function FeedbackModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 px-4">
-      <div className="w-full max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
         <div
           className={`rounded-3xl p-5 ${
             isError

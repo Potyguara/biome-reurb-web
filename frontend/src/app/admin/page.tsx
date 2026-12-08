@@ -1,12 +1,11 @@
 "use client";
 
+import { normalizeLabel } from "@/lib/reurb/formatters";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Database,
   FileArchive,
   FolderKanban,
-  LogOut,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -88,10 +87,6 @@ export default function AdminPage() {
     load();
   }, [router]);
 
-  function logout() {
-    clearToken();
-    router.push("/login");
-  }
 
   if (loading) {
     return (
@@ -105,48 +100,21 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-4">
-          <img
-            src="/brand/amazonika-logo.png"
-            alt="Amazonika Engenharia"
-            className="hidden h-14 w-auto sm:block"
-          />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-green-700">
-              Amazonika REURB
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-green-700">
+            Amazonika REURB
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            {user ? `Olá, ${user.name.split(" ")[0]}` : "Painel administrativo"}
+          </h1>
+          {user && (
+            <p className="text-sm text-slate-500">
+              {user.is_global_admin
+                ? "Admin Amazonika · acesso global a todos os projetos"
+                : "Analista Prefeitura · acesso aos projetos vinculados"}
             </p>
-
-            <h1 className="text-2xl font-extrabold text-slate-900">
-              Painel Administrativo
-            </h1>
-
-            {user && (
-              <p className="mt-1 text-xs font-bold text-slate-500">
-                {user.is_global_admin
-                  ? "Admin Amazonika · acesso global"
-                  : "Analista Prefeitura · acesso por projeto vinculado"}
-              </p>
-            )}
-          </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="font-bold text-slate-900">{user?.name}</p>
-              <p className="text-sm text-slate-500">{user?.email}</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-xl border px-4 py-2 text-sm font-bold transition hover:bg-slate-100"
-            >
-              <LogOut className="mr-1 inline h-4 w-4" />
-              Sair
-            </button>
-          </div>
+          )}
         </div>
       </header>
 
@@ -174,7 +142,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => router.push("/admin/usuarios")}
-              className="group rounded-[2rem] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-green-200 hover:shadow-md"
+              className="group rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-green-200 hover:shadow-md"
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-800 transition group-hover:bg-green-800 group-hover:text-white">
                 <Users className="h-7 w-7" />
@@ -268,7 +236,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-500">
-                    <span>Status: {project.status}</span>
+                    <span>Status: {normalizeLabel(project.status)}</span>
                     <span>Lotes estimados: {project.estimated_lots ?? "-"}</span>
                     <span>Área ha: {project.estimated_area_ha ?? "-"}</span>
                   </div>
@@ -277,23 +245,30 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <aside className="rounded-2xl bg-green-950 p-6 text-white shadow-sm">
-            <Database className="h-10 w-10 text-green-200" />
-
-            <h2 className="mt-4 text-xl font-extrabold">
-              Integração ativa com a API
-            </h2>
-
-            <p className="mt-3 leading-7 text-green-100">
-              O painel está autenticando via JWT e consumindo os projetos
-              cadastrados no FastAPI/PostGIS.
+          <aside className="rounded-2xl bg-[var(--amazonika-graphite)] p-6 text-white shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/amazonika-simbolo.png" alt="" className="h-10 w-auto" />
+            <h2 className="mt-5 text-lg font-bold">Do campo ao título</h2>
+            <p className="mt-2 text-sm leading-6 text-white/70">
+              Selagem e cadastros no aplicativo de campo, sincronização com a
+              plataforma, conferência técnica e documental, e exportação das
+              peças para o processo de regularização.
             </p>
-
-            <div className="mt-6 rounded-xl bg-white/10 p-4 text-sm leading-6">
+            <ol className="mt-5 space-y-2 text-sm">
+              {["Coleta em campo", "Sincronização", "Validação técnica", "Peças e relatórios"].map((step, index) => (
+                <li key={step} className="flex items-center gap-3 rounded-lg bg-white/[0.06] px-3 py-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--amazonika-green)] text-xs font-bold">
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-xs leading-5 text-white/50">
               {user?.is_global_admin
-                ? "Como Admin Amazonika, você possui acesso global e pode gerenciar usuários, projetos, importações, validações, exportações e auditoria."
-                : "Como Analista Prefeitura, seu acesso depende do vínculo com projetos REURB previamente autorizado pelo Admin Amazonika."}
-            </div>
+                ? "Admin Amazonika: acesso global a usuários, projetos, importações, validações, exportações e auditoria."
+                : "Analista Prefeitura: acesso aos projetos vinculados pelo Admin Amazonika."}
+            </p>
           </aside>
         </div>
       </section>
