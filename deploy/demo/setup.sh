@@ -73,6 +73,9 @@ u.password_hash = get_password_hash(os.environ["ADMIN_PASS"])
 db.commit()
 PY
 
+echo "== Dados fictícios de demonstração"
+$DC exec -T backend python -m app.scripts.seed_demo_data
+
 echo "== Caddy: bloco do subdomínio da demo"
 if ! grep -q '>>> reurb-demo' "$PROD_CADDYFILE"; then
   BACKUP="$PROD_CADDYFILE.bak-$(date +%Y%m%d%H%M%S)"
